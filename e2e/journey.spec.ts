@@ -335,3 +335,19 @@ test("BTHOR-8 typed transcript warns that fillers may be undercounted; live and 
   await page.getByRole("radio", { name: /Use a demo sample/ }).check();
   await expect(page.getByTestId("manual-undercount-warning")).toHaveCount(0);
 });
+
+test("BTHOR-13 every Results value is labeled MEASURED or GUIDELINE, axe clean", async ({ page }) => {
+  await page.goto("/record/beh-challenge");
+  await recordFor(page, 1);
+  await page.getByRole("button", { name: "Use this answer" }).click();
+  await page.getByRole("radio", { name: /Type what you said/ }).check();
+  await page.getByLabel("Your answer, as you said it").fill("Um, I, uh, fixed the build.");
+  const terms = page.locator(".metric dt");
+  await expect(terms).toHaveCount(4);
+  for (const dt of await terms.all()) await expect(dt.locator('[data-kind="measured"]')).toHaveText("MEASURED");
+  const tips = page.getByTestId("tip");
+  expect(await tips.count()).toBeGreaterThan(0);
+  for (const li of await tips.all()) await expect(li.locator('[data-kind="guideline"]')).toHaveText("GUIDELINE");
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+});
