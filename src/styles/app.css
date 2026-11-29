@@ -526,6 +526,24 @@ details summary {
   align-items: center;
   font-weight: 600;
 }
+.value-kind {
+  display: inline-block;
+  font-family: var(--io-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: var(--io-radius-pill);
+  border: 1px solid currentColor;
+  vertical-align: middle;
+  background: #ffffff;
+}
+.value-kind-measured {
+  color: var(--io-accent-ink);
+}
+.value-kind-guideline {
+  color: var(--io-warning-ink);
+}
 .rule {
   font-family: var(--io-font-mono);
   font-size: 0.8125rem;

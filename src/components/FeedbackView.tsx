@@ -6,6 +6,7 @@ import {
   SHORT_ANSWER_WORDS,
   type Analysis,
 } from "../domain/analyzer";
+import { ValueKind } from "./ValueKind";
 
 /** Renders an Analysis (live on Results, or read back from storage on the session detail screen). */
 export function FeedbackView({ analysis }: { analysis: Analysis }) {
@@ -28,11 +29,15 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
           )}
           <dl className="metrics">
             <div className="metric">
-              <dt>Words</dt>
+              <dt>
+                Words <ValueKind kind="measured" />
+              </dt>
               <dd data-testid="metric-words">{analysis.totalWords}</dd>
             </div>
             <div className="metric">
-              <dt>Filler words</dt>
+              <dt>
+                Filler words <ValueKind kind="measured" />
+              </dt>
               <dd data-testid="metric-fillers">
                 {analysis.fillerTotal}
                 <small>
@@ -43,11 +48,15 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
               </dd>
             </div>
             <div className="metric">
-              <dt>Fillers per 100 words</dt>
+              <dt>
+                Fillers per 100 words <ValueKind kind="measured" />
+              </dt>
               <dd data-testid="metric-filler-rate">{analysis.fillersPer100Words}</dd>
             </div>
             <div className="metric">
-              <dt>Estimated pace</dt>
+              <dt>
+                Estimated pace <ValueKind kind="measured" />
+              </dt>
               <dd data-testid="metric-pace">
                 {analysis.pace.status === "calculated" ? (
                   <>
@@ -68,8 +77,8 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
           ) : (
             <ul>
               {analysis.tips.map((t) => (
-                <li key={t.rule}>
-                  {t.message} <span className="rule">(rule: {t.rule})</span>
+                <li key={t.rule} data-testid="tip">
+                  <ValueKind kind="guideline" /> {t.message} <span className="rule">(rule: {t.rule})</span>
                 </li>
               ))}
             </ul>
@@ -94,6 +103,10 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
             Suggestion rules: more than {FILLER_FLAG_PER_100} fillers per 100 words; fewer than {SHORT_ANSWER_WORDS} words;
             pace outside {PACE_BAND_WPM.min}-{PACE_BAND_WPM.max} words per minute (a reference range chosen for this
             prototype, not a research standard).
+          </li>
+          <li>
+            Labels: MEASURED means counted from your transcript and recording. GUIDELINE means a rule of thumb this app
+            uses; it is advice, not a score.
           </li>
           <li>There is no overall score. Nothing here uses AI.</li>
         </ul>
