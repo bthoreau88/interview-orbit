@@ -2,3 +2,8 @@ node_modules/
 dist/
 test-results/
 playwright-report/
+
+# local secrets and spike data
+.env
+docs/evidence/stt-spike/audio/
+docs/evidence/stt-spike/results.json

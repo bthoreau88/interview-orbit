@@ -9,7 +9,8 @@ namespace InterviewOrbit.Api.Transcription;
 /// </summary>
 public sealed class DeepgramTranscriptionProvider(HttpClient http, IConfiguration config) : ITranscriptionProvider
 {
-    private const string Endpoint = "https://api.deepgram.com/v1/listen?model=nova-3&filler_words=true&punctuate=true";
+    // nova-2, not nova-3: on five hand-counted recordings nova-3 kept 25 of 73 fillers and nova-2 kept 61 (ADR-004).
+    public const string Endpoint = "https://api.deepgram.com/v1/listen?model=nova-2&filler_words=true&punctuate=true";
 
     public async Task<TranscriptionResult> TranscribeAsync(ReadOnlyMemory<byte> audio, string contentType, CancellationToken cancellationToken)
     {
