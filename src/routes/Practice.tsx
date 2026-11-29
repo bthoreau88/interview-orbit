@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { Page } from "../components/Page";
-import { PROMPT_CATEGORIES, PROMPTS, type PromptCategory } from "../domain/prompts";
+import { PROMPT_CATEGORIES, PROMPTS, promptsFor, type PromptCategory } from "../domain/prompts";
 
 type Filter = "All" | PromptCategory;
 
 export function Practice() {
   const [filter, setFilter] = useState<Filter>("All");
-  const visible = useMemo(() => (filter === "All" ? PROMPTS : PROMPTS.filter((p) => p.category === filter)), [filter]);
+  const visible = useMemo(() => promptsFor(filter), [filter]);
 
   return (
     <Page title="Choose a question" eyebrow="Practice">

@@ -3,7 +3,8 @@ export type PromptCategory =
   | "Teamwork"
   | "Problem solving"
   | "Leadership"
-  | "Communication";
+  | "Communication"
+  | "Technical";
 
 export interface InterviewPrompt {
   id: string;
@@ -19,6 +20,7 @@ export const PROMPT_CATEGORIES: readonly PromptCategory[] = [
   "Problem solving",
   "Leadership",
   "Communication",
+  "Technical",
 ];
 
 /** Curated catalog. Static in P0; the planned API equivalent is GET /api/prompts. */
@@ -71,8 +73,37 @@ export const PROMPTS: readonly InterviewPrompt[] = [
     text: "Explain a technical concept you know well to someone without a technical background.",
     hint: "Use an analogy, avoid jargon, and check for understanding.",
   },
+  {
+    id: "tech-debug",
+    category: "Technical",
+    text: "Walk me through how you found and fixed a difficult bug.",
+    hint: "How you reproduced it, how you narrowed the cause, the fix, and how you proved it stayed fixed.",
+  },
+  {
+    id: "tech-design",
+    category: "Technical",
+    text: "Describe a design decision you made in a project and the trade-offs you considered.",
+    hint: "The options, what each cost, why you chose one, and what you would watch for later.",
+  },
+  {
+    id: "tech-testing",
+    category: "Technical",
+    text: "How do you decide what to test, and how do you know a test is actually protecting you?",
+    hint: "What is risky, which kinds of tests you use, and how you check a test can fail.",
+  },
+  {
+    id: "tech-learn",
+    category: "Technical",
+    text: "Tell me about a technology you had to learn quickly for a project. How did you get productive?",
+    hint: "What you needed it for, how you learned, a first small win, and what you would do differently.",
+  },
 ];
 
 export function findPrompt(id: string | undefined): InterviewPrompt | undefined {
   return id ? PROMPTS.find((p) => p.id === id) : undefined;
+}
+
+/** Prompts shown for a category filter on the Practice screen. "All" returns the full catalog. */
+export function promptsFor(filter: "All" | PromptCategory): readonly InterviewPrompt[] {
+  return filter === "All" ? PROMPTS : PROMPTS.filter((p) => p.category === filter);
 }
