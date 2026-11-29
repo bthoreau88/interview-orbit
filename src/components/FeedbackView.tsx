@@ -1,15 +1,9 @@
-import {
-  FILLER_FLAG_PER_100,
-  FILLERS,
-  MIN_PACE_DURATION_SECONDS,
-  PACE_BAND_WPM,
-  SHORT_ANSWER_WORDS,
-  type Analysis,
-} from "../domain/analyzer";
+import { DEFAULT_GUIDELINES, FILLERS, MIN_PACE_DURATION_SECONDS, type Analysis } from "../domain/analyzer";
 import { ValueKind } from "./ValueKind";
 
 /** Renders an Analysis (live on Results, or read back from storage on the session detail screen). */
 export function FeedbackView({ analysis }: { analysis: Analysis }) {
+  const g = (analysis.status === "complete" && analysis.guidelines) || DEFAULT_GUIDELINES;
   return (
     <>
       {analysis.status === "not-scorable" ? (
@@ -100,9 +94,9 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
             match exactly what you said.
           </li>
           <li>
-            Suggestion rules: more than {FILLER_FLAG_PER_100} fillers per 100 words; fewer than {SHORT_ANSWER_WORDS} words;
-            pace outside {PACE_BAND_WPM.min}-{PACE_BAND_WPM.max} words per minute (a reference range chosen for this
-            prototype, not a research standard).
+            Guidelines for {g.answerKind}: more than {g.fillersPer100Max} fillers per 100 words; fewer than {g.minWords}{" "}
+            words; pace outside {g.paceWpm.min}-{g.paceWpm.max} words per minute. These bands are choices made for practice,
+            not research standards, and they differ by question category.
           </li>
           <li>
             Labels: MEASURED means counted from your transcript and recording. GUIDELINE means a rule of thumb this app
