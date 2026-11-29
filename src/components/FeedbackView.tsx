@@ -19,6 +19,13 @@ export function FeedbackView({ analysis }: { analysis: Analysis }) {
       ) : (
         <>
           {analysis.source === "demo" && <p className="badge badge-demo">Feedback on DEMO SAMPLE text, not on your answer</p>}
+          {analysis.source === "manual" && (
+            <div className="notice notice-info" role="note" data-testid="manual-undercount-warning">
+              <strong>Filler words may be undercounted</strong>
+              This transcript was typed, and people rarely type &ldquo;um&rdquo; or &ldquo;uh&rdquo;. The filler count below is
+              probably lower than what you actually said. Choose &ldquo;Transcribe my recording&rdquo; for a measured count.
+            </div>
+          )}
           <dl className="metrics">
             <div className="metric">
               <dt>Words</dt>

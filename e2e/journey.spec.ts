@@ -321,3 +321,17 @@ test("IO-10 normal permission still records after the fix", async ({ page }) => 
   );
   expect(live).toBe(0);
 });
+
+test("BTHOR-8 typed transcript warns that fillers may be undercounted; live and demo do not", async ({ page }) => {
+  await page.goto("/record/beh-challenge");
+  await recordFor(page, 1);
+  await page.getByRole("button", { name: "Use this answer" }).click();
+  await page.getByRole("radio", { name: /Type what you said/ }).check();
+  await page.getByLabel("Your answer, as you said it").fill("I planned the sprint and reviewed the tests with the team.");
+  await expect(page.getByTestId("manual-undercount-warning")).toBeVisible();
+  await expect(page.getByTestId("manual-undercount-warning")).toContainText("may be undercounted");
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  await page.getByRole("radio", { name: /Use a demo sample/ }).check();
+  await expect(page.getByTestId("manual-undercount-warning")).toHaveCount(0);
+});
