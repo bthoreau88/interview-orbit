@@ -24,6 +24,6 @@ describe("prompt catalog (BTHOR-9)", () => {
     const ids = PROMPTS.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of PROMPTS) expect(findPrompt(p.id)).toBe(p);
-    expect(findPrompt("tech-debug")?.category).toBe("Technical");
+    expect(findPrompt("tech-debug-prod")?.category).toBe("Technical");
   });
 });

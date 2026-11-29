@@ -74,16 +74,16 @@ export const PROMPTS: readonly InterviewPrompt[] = [
     hint: "Use an analogy, avoid jargon, and check for understanding.",
   },
   {
-    id: "tech-debug",
+    id: "tech-debug-prod",
     category: "Technical",
-    text: "Walk me through how you found and fixed a difficult bug.",
-    hint: "How you reproduced it, how you narrowed the cause, the fix, and how you proved it stayed fixed.",
+    text: "A bug only shows up in production, not on your machine. Walk me through how you would find and fix it.",
+    hint: "What differs in production, how you narrow the cause, the fix, and how you prove it stays fixed.",
   },
   {
-    id: "tech-design",
+    id: "tech-api-design",
     category: "Technical",
-    text: "Describe a design decision you made in a project and the trade-offs you considered.",
-    hint: "The options, what each cost, why you chose one, and what you would watch for later.",
+    text: "Design an API for saving and listing a user's practice sessions. What would you build, and what trade-offs matter?",
+    hint: "The endpoints, who can see what, one trade-off you would accept, and how you would test it.",
   },
   {
     id: "tech-testing",
