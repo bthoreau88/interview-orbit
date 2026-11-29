@@ -52,7 +52,7 @@ test("AT-02/03/18 core journey: prompt -> consented recording -> results, no upl
   });
 
   await page.goto("/practice");
-  await expect(page.locator(".prompt-list > li")).toHaveCount(8);
+  await expect(page.locator(".prompt-list > li")).toHaveCount(12);
   await page.getByRole("radio", { name: "Teamwork" }).check({ force: true });
   await expect(page.locator(".prompt-list > li")).toHaveCount(2);
   const promptText = await page.locator(".prompt-text").first().innerText();
