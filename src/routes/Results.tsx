@@ -7,6 +7,7 @@ import { TranscriptHighlight } from "../components/TranscriptHighlight";
 import { analyze } from "../domain/analyzer";
 import { DEMO_TRANSCRIPT } from "../domain/demoTranscript";
 import { findPrompt } from "../domain/prompts";
+import { rubricFor } from "../domain/rubrics";
 import type { TranscriptSource } from "../domain/session";
 import { createSession } from "../domain/sessionFactory";
 import { storageErrorMessage } from "../domain/sessionRepository";
@@ -24,6 +25,7 @@ export function Results() {
   const [save, setSave] = useState<SaveState>({ phase: "idle" });
   const [live, setLive] = useState<LiveState>({ phase: "idle" });
   const prompt = findPrompt(draft?.promptId);
+  const guidelines = prompt ? rubricFor(prompt.category).guidelines : undefined;
 
   const analysis = useMemo(
     () =>
@@ -32,9 +34,10 @@ export function Results() {
             text: draft.transcript.text,
             source: draft.transcript.source,
             durationSeconds: draft.recording?.durationSeconds ?? null,
+            guidelines,
           })
         : null,
-    [draft],
+    [draft, guidelines],
   );
 
   if (!draft || !prompt || !analysis) {

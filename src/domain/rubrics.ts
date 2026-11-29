@@ -15,11 +15,29 @@ export interface RubricCriterion {
   description: string;
 }
 
+/**
+ * Delivery guidelines for one kind of answer (BTHOR-12). These are product choices for practice, not research
+ * standards, and the app always calls them guidelines. They live here, next to the rubric, instead of being
+ * hard-coded in the analyzer.
+ */
+export interface DeliveryGuidelines {
+  /** Used in tip wording, e.g. "technical answers". */
+  answerKind: string;
+  paceWpm: { min: number; max: number };
+  /** A tip appears above this many filler words per 100 words. */
+  fillersPer100Max: number;
+  /** A tip appears below this many words. */
+  minWords: number;
+  /** What a complete answer of this kind usually covers, used in the short-answer tip. */
+  coverageHint: string;
+}
+
 export interface Rubric {
   id: RubricId;
   name: string;
   version: string;
   criteria: readonly RubricCriterion[];
+  guidelines: DeliveryGuidelines;
 }
 
 const relevance: RubricCriterion = {
@@ -33,6 +51,13 @@ export const RUBRICS: Readonly<Record<RubricId, Rubric>> = {
     id: "star",
     name: "STAR (behavioral)",
     version: "star/1",
+    guidelines: {
+      answerKind: "behavioral answers",
+      paceWpm: { min: 110, max: 170 },
+      fillersPer100Max: 5,
+      minWords: 75,
+      coverageHint: "the situation, your action, and the result",
+    },
     criteria: [
       relevance,
       { id: "situation", label: "Situation", description: "Sets the scene: where, when, and what was at stake." },
@@ -45,6 +70,14 @@ export const RUBRICS: Readonly<Record<RubricId, Rubric>> = {
     id: "technical",
     name: "Technical",
     version: "technical/1",
+    // Explaining a technical approach runs slower and longer than telling a story.
+    guidelines: {
+      answerKind: "technical answers",
+      paceWpm: { min: 100, max: 160 },
+      fillersPer100Max: 6,
+      minWords: 90,
+      coverageHint: "the problem, your approach, one trade-off, and how you would verify it",
+    },
     criteria: [
       relevance,
       { id: "restates_problem", label: "Restates the problem", description: "Confirms what is being solved and any constraints before solving it." },
@@ -57,6 +90,14 @@ export const RUBRICS: Readonly<Record<RubricId, Rubric>> = {
     id: "communication",
     name: "Communication",
     version: "communication/1",
+    // Explaining to a non-technical listener rewards a steadier pace and fewer verbal pauses.
+    guidelines: {
+      answerKind: "explanations for a non-technical listener",
+      paceWpm: { min: 100, max: 150 },
+      fillersPer100Max: 4,
+      minWords: 60,
+      coverageHint: "the big picture, an example, and a check that the listener followed",
+    },
     criteria: [
       relevance,
       { id: "audience", label: "Fits the audience", description: "Uses words the listener already knows and avoids unexplained jargon." },
