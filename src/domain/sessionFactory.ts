@@ -1,4 +1,5 @@
 import { ANALYZER_VERSION, type Analysis } from "./analyzer";
+import { isSelfReview, type SelfReview } from "./selfReview";
 import type { InterviewSession, Transcript, TranscriptSource } from "./session";
 
 const SOURCES: readonly TranscriptSource[] = ["live", "manual", "demo", "none"];
@@ -15,6 +16,8 @@ export function createSession(input: {
   durationSeconds: number | null;
   transcript: Transcript;
   analysis: Analysis;
+  /** Saved only when at least one criterion is marked. */
+  selfReview?: SelfReview;
 }): InterviewSession {
   const text = input.transcript.text.trim().slice(0, MAX_TRANSCRIPT_CHARS);
   const keepText = input.transcript.source !== "none" && text.length > 0;
@@ -27,6 +30,9 @@ export function createSession(input: {
     transcriptSource: input.transcript.source,
     feedbackJson: input.analysis,
     status: input.analysis.status === "complete" ? "complete" : "not-scorable",
+    ...(input.selfReview && Object.keys(input.selfReview.marks).length > 0
+      ? { selfReview: structuredClone(input.selfReview) }
+      : {}),
   };
 }
 
@@ -47,7 +53,8 @@ export function isInterviewSession(value: unknown): value is InterviewSession {
       (typeof value.durationSeconds === "number" && Number.isFinite(value.durationSeconds))) &&
     (value.transcriptText === undefined || typeof value.transcriptText === "string") &&
     SOURCES.includes(value.transcriptSource as TranscriptSource) &&
-    (value.status === "complete" || value.status === "not-scorable")
+    (value.status === "complete" || value.status === "not-scorable") &&
+    (value.selfReview === undefined || isSelfReview(value.selfReview))
   );
 }
 

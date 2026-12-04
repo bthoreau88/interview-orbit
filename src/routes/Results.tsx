@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { FeedbackView } from "../components/FeedbackView";
+import { SelfReviewChecklist } from "../components/SelfReviewChecklist";
 import { Page } from "../components/Page";
 import { SourceBadge } from "../components/SourceBadge";
 import { TranscriptHighlight } from "../components/TranscriptHighlight";
@@ -8,6 +9,7 @@ import { analyze } from "../domain/analyzer";
 import { DEMO_TRANSCRIPT } from "../domain/demoTranscript";
 import { findPrompt } from "../domain/prompts";
 import { rubricFor } from "../domain/rubrics";
+import { emptyReview, type SelfReview } from "../domain/selfReview";
 import type { TranscriptSource } from "../domain/session";
 import { createSession } from "../domain/sessionFactory";
 import { storageErrorMessage } from "../domain/sessionRepository";
@@ -24,6 +26,7 @@ export function Results() {
   const repository = useSessionRepository();
   const [save, setSave] = useState<SaveState>({ phase: "idle" });
   const [live, setLive] = useState<LiveState>({ phase: "idle" });
+  const [review, setReview] = useState<SelfReview | null>(null);
   const prompt = findPrompt(draft?.promptId);
   const guidelines = prompt ? rubricFor(prompt.category).guidelines : undefined;
 
@@ -60,6 +63,8 @@ export function Results() {
     );
   }
 
+  const rubric = rubricFor(prompt.category);
+  const currentReview = review ?? emptyReview(rubric);
   const savedId = draft.savedId;
   const locked = save.phase === "saving" || savedId !== undefined;
   const { source, text } = draft.transcript;
@@ -94,6 +99,7 @@ export function Results() {
         durationSeconds: draft.recording?.durationSeconds ?? null,
         transcript: draft.transcript,
         analysis,
+        selfReview: currentReview,
       });
       const stored = await repository.save(session);
       markSaved(stored.id);
@@ -256,11 +262,21 @@ export function Results() {
         <FeedbackView analysis={analysis} />
       </section>
 
+      {analysis.status === "complete" && (
+        <section className="glass stack" aria-labelledby="review-heading">
+          <h2 id="review-heading">Check your answer</h2>
+          <p className="muted">
+            For each part of a strong answer, mark whether your answer has it. Your marks are saved with the session.
+          </p>
+          <SelfReviewChecklist rubric={rubric} review={currentReview} onChange={setReview} readOnly={locked} />
+        </section>
+      )}
+
       <section className="glass stack" aria-labelledby="save-heading">
         <h2 id="save-heading">Save</h2>
         <p className="muted" data-testid="storage-label">
           {repository.storageLabel} Saved: the question, measured length, transcript source and text, and the feedback
-          numbers.
+          numbers, and your self-review marks.
         </p>
         <div aria-live="polite">
           {savedId !== undefined && (

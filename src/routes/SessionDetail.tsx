@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { FeedbackView } from "../components/FeedbackView";
+import { SelfReviewChecklist } from "../components/SelfReviewChecklist";
+import { RUBRICS, type RubricId } from "../domain/rubrics";
 import { Page } from "../components/Page";
 import { SourceBadge } from "../components/SourceBadge";
 import { findPrompt } from "../domain/prompts";
@@ -132,6 +134,17 @@ export function SessionDetail() {
             <strong>Feedback cannot be displayed.</strong>
             It was saved by a different analyzer version or is damaged. The rest of the session is shown above.
           </div>
+        )}
+      </section>
+
+      <section className="glass stack" aria-labelledby="detail-review">
+        <h2 id="detail-review">Your self-review</h2>
+        {session.selfReview && RUBRICS[session.selfReview.rubricId as RubricId] ? (
+          <SelfReviewChecklist rubric={RUBRICS[session.selfReview.rubricId as RubricId]} review={session.selfReview} readOnly />
+        ) : (
+          <p className="muted" data-testid="no-self-review">
+            No self-review was saved with this session.
+          </p>
         )}
       </section>
 

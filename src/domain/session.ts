@@ -5,6 +5,8 @@
  * - demo:   a fixed sample text. Never derived from the user's audio.
  * - none:   no transcript.
  */
+import type { SelfReview } from "./selfReview";
+
 export type TranscriptSource = "live" | "manual" | "demo" | "none";
 
 export interface Transcript {
@@ -30,6 +32,8 @@ export interface InterviewSession {
   transcriptSource: TranscriptSource;
   feedbackJson: unknown;
   status: "complete" | "not-scorable";
+  /** The user's own rubric check (BTHOR-11). Absent on sessions saved before it existed or left unmarked. */
+  selfReview?: SelfReview;
 }
 
 export const SOURCE_LABELS: Record<TranscriptSource, string> = {
