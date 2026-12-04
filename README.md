@@ -1,5 +1,7 @@
 # Interview Orbit
 
+**Try it:** https://bthoreau88.github.io/interview-orbit/ (deployed from the `development` branch by GitHub Actions). Recording, typed transcripts, feedback and History all run in your browser. Live transcription needs the hosted API (BTHOR-16); until it's connected, the app offers typing instead.
+
 ## Introduction
 
 Interview Orbit is a web app for practising job-interview answers out loud. You pick a question, record your answer,

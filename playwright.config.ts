@@ -10,6 +10,7 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "smoke.live.spec.ts",
   timeout: 60_000,
   reporter: [["list"]],
   use: {
