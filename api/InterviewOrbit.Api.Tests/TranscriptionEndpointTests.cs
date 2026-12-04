@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -22,12 +23,16 @@ public class TranscriptionEndpointTests(WebApplicationFactory<Program> factory) 
 
     private sealed record Response(string Text, List<TranscriptWord> Words, string Source);
 
-    private HttpClient ClientWith(ITranscriptionProvider provider) =>
-        factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+    private HttpClient ClientWith(ITranscriptionProvider provider, Dictionary<string, string?>? settings = null) =>
+        factory.WithWebHostBuilder(b =>
         {
-            s.RemoveAll<ITranscriptionProvider>();
-            s.AddSingleton(provider);
-        })).CreateClient();
+            if (settings is not null) b.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection(settings));
+            b.ConfigureServices(s =>
+            {
+                s.RemoveAll<ITranscriptionProvider>();
+                s.AddSingleton(provider);
+            });
+        }).CreateClient();
 
     private static MultipartFormDataContent Upload(int bytes, string? durationSeconds = "45")
     {
@@ -119,5 +124,32 @@ public class TranscriptionEndpointTests(WebApplicationFactory<Program> factory) 
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Empty(spilled);
+    }
+
+    [Fact]
+    public async Task The_31st_request_from_one_client_in_a_day_gets_429()
+    {
+        var provider = new FakeProvider(() => WithFillers);
+        var client = ClientWith(provider);
+
+        for (var i = 1; i <= TranscriptionEndpoints.DefaultDailyLimitPerClient; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.PostAsync("/api/transcriptions", Upload(512))).StatusCode);
+        var over = await client.PostAsync("/api/transcriptions", Upload(512));
+
+        Assert.Equal(30, TranscriptionEndpoints.DefaultDailyLimitPerClient);
+        Assert.Equal(HttpStatusCode.TooManyRequests, over.StatusCode);
+        Assert.Equal(30, provider.Calls); // the rejected request never reaches the paid provider
+    }
+
+    [Fact]
+    public async Task STT_ENABLED_false_returns_503_without_calling_the_provider()
+    {
+        var provider = new FakeProvider(() => WithFillers);
+        var client = ClientWith(provider, new() { ["STT_ENABLED"] = "false" });
+
+        var response = await client.PostAsync("/api/transcriptions", Upload(2048));
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(0, provider.Calls);
     }
 }

@@ -1,6 +1,6 @@
 import type { LocalRecording } from "../domain/session";
 
-export type TranscriptionFailure = "too-large" | "unavailable" | "network";
+export type TranscriptionFailure = "too-large" | "unavailable" | "network" | "limit" | "off";
 
 export class TranscriptionError extends Error {
   constructor(
@@ -35,6 +35,10 @@ export async function transcribeRecording(recording: LocalRecording, signal?: Ab
     throw new TranscriptionError("network", "The transcription service could not be reached.");
   }
   if (response.status === 413) throw new TranscriptionError("too-large", "This recording is over the 3 minute / 10 MB limit.");
+  if (response.status === 429)
+    throw new TranscriptionError("limit", "You've reached today's live transcription limit. Type your answer instead.");
+  if (response.status === 503)
+    throw new TranscriptionError("off", "Live transcription is turned off right now. Type your answer instead.");
   if (!response.ok) throw new TranscriptionError("unavailable", "Transcription is unavailable right now.");
 
   const body = (await response.json()) as { text?: unknown };

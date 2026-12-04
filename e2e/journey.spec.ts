@@ -383,3 +383,20 @@ for (const [promptId, first, rubricName, count] of [
     }
   });
 }
+
+for (const [status, message] of [
+  [503, "Live transcription is turned off right now."],
+  [429, "You've reached today's live transcription limit."],
+] as const) {
+  test(`BTHOR-17 API ${status} explains why and falls back to typing`, async ({ page }) => {
+    await page.route("**/api/transcriptions", (route) => route.fulfill({ status, json: { title: "x" } }));
+    await page.goto("/record/team-conflict");
+    await recordFor(page, 1);
+    await page.getByRole("button", { name: "Use this answer" }).click();
+    await page.getByRole("radio", { name: /Transcribe my recording/ }).click();
+    await expect(page.getByTestId("live-error")).toContainText(message);
+    await expect(page.getByTestId("source-badge")).toContainText("No transcript");
+    await page.getByRole("button", { name: "Type it instead" }).click();
+    await expect(page.getByLabel("Your answer, as you said it")).toBeVisible();
+  });
+}
