@@ -1,5 +1,11 @@
 import type { LocalRecording } from "../domain/session";
 
+/**
+ * Where the API lives. Empty locally (Vite proxies /api to :5110); the hosted build sets VITE_API_BASE to the
+ * deployed API's URL (BTHOR-15/16).
+ */
+const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
+
 export type TranscriptionFailure = "too-large" | "unavailable" | "network" | "limit" | "off";
 
 export class TranscriptionError extends Error {
@@ -30,7 +36,7 @@ export async function transcribeRecording(recording: LocalRecording, signal?: Ab
 
   let response: Response;
   try {
-    response = await fetch("/api/transcriptions", { method: "POST", body: form, signal });
+    response = await fetch(`${API_BASE}/api/transcriptions`, { method: "POST", body: form, signal });
   } catch {
     throw new TranscriptionError("network", "The transcription service could not be reached.");
   }
