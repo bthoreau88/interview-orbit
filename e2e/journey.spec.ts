@@ -381,6 +381,9 @@ for (const [promptId, first, rubricName, count] of [
       await expect(saved.locator("fieldset.review-item").nth(i).locator(`input[value="${marks[i]}"]`)).toBeChecked();
       await expect(saved.locator("fieldset.review-item").nth(i).locator(`input[value="${marks[i]}"]`)).toBeDisabled();
     }
+  });
+}
+
 for (const [status, message] of [
   [503, "Live transcription is turned off right now."],
   [429, "You've reached today's live transcription limit."],
