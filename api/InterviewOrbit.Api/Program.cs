@@ -1,8 +1,24 @@
 using InterviewOrbit.Api.Transcription;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddTranscription();
+
+// The hosted web app (GitHub Pages) calls this API from another origin (BTHOR-16). Only listed origins are allowed.
+var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["https://bthoreau88.github.io"];
+builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).WithMethods("POST", "GET").AllowAnyHeader()));
+
+// Behind the host's proxy, the client address is in X-Forwarded-For; the rate limit needs the real one per client.
+builder.Services.Configure<ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+app.UseForwardedHeaders();
+app.UseCors();
 app.UseRateLimiter();
 
 // Liveness check used by local runs, CI and the hosting platform.

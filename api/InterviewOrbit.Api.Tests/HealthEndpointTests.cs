@@ -29,4 +29,21 @@ public class HealthEndpointTests(WebApplicationFactory<Program> factory) : IClas
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Allows_the_GitHub_Pages_site_and_no_other_origin()
+    {
+        var client = factory.CreateClient();
+        async Task<string?> AllowedOrigin(string origin)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Options, "/api/transcriptions");
+            req.Headers.Add("Origin", origin);
+            req.Headers.Add("Access-Control-Request-Method", "POST");
+            var res = await client.SendAsync(req);
+            return res.Headers.TryGetValues("Access-Control-Allow-Origin", out var v) ? v.Single() : null;
+        }
+
+        Assert.Equal("https://bthoreau88.github.io", await AllowedOrigin("https://bthoreau88.github.io"));
+        Assert.Null(await AllowedOrigin("https://example.com"));
+    }
 }
