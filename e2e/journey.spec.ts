@@ -351,3 +351,35 @@ test("BTHOR-13 every Results value is labeled MEASURED or GUIDELINE, axe clean",
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
+
+for (const [promptId, first, rubricName, count] of [
+  ["beh-challenge", "Situation", "STAR (behavioral)", 5],
+  ["tech-debug-prod", "Restates the problem", "Technical", 5],
+] as const) {
+  test(`BTHOR-11 self-review on ${promptId}: mark each criterion, save, see the same marks in History`, async ({ page }) => {
+    await page.goto(`/record/${promptId}`);
+    await page.getByText("Skip recording, type my answer").click();
+    await page.getByRole("radio", { name: /Type what you said/ }).check().catch(() => {});
+    await page.getByLabel("Your answer, as you said it").fill("First I set the context, then I explain what I did and how I checked it worked.");
+    const review = page.getByTestId("self-review");
+    await expect(review).toContainText(rubricName);
+    const items = review.locator("fieldset.review-item");
+    await expect(items).toHaveCount(count);
+    const marks = ["present", "partial", "missing", "present", "partial"];
+    for (let i = 0; i < count; i++) await items.nth(i).locator(`label.review-mark-${marks[i]}`).click();
+    await expect(page.getByTestId("self-review-summary")).toHaveText(`${count} of ${count} marked: 2 present, 2 partial, 1 missing.`);
+    await expect(review.getByText(first, { exact: true })).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(axe.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+
+    await page.getByRole("button", { name: "Save session" }).click();
+    await expect(page.getByTestId("save-success")).toBeVisible();
+    await page.getByRole("link", { name: "Open in History" }).click();
+    const saved = page.getByTestId("self-review");
+    await expect(saved.getByTestId("self-review-summary")).toHaveText(`${count} of ${count} marked: 2 present, 2 partial, 1 missing.`);
+    for (let i = 0; i < count; i++) {
+      await expect(saved.locator("fieldset.review-item").nth(i).locator(`input[value="${marks[i]}"]`)).toBeChecked();
+      await expect(saved.locator("fieldset.review-item").nth(i).locator(`input[value="${marks[i]}"]`)).toBeDisabled();
+    }
+  });
+}
