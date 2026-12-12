@@ -21,11 +21,39 @@ jobs:
       - run: npm test
 
   api:
-    name: API (dotnet test)
+    # The API tests run twice (BTHOR-21): on SQLite in memory, which is what local runs use, and on a real
+    # PostgreSQL server, which is what hosting will use. The SQLite job keeps the old check name because
+    # branch protection requires it.
+    name: ${{ matrix.db == 'sqlite' && 'API (dotnet test)' || 'API (dotnet test, PostgreSQL)' }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [sqlite, postgres]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DB: ${{ matrix.db }}
+      TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: api/global.json
-      - run: dotnet test api/InterviewOrbit.sln
+      - run: dotnet tool restore
+        working-directory: api
+      - name: Apply the PostgreSQL migration to an empty database
+        if: matrix.db == 'postgres'
+        working-directory: api/InterviewOrbit.Api
+        env:
+          IO_POSTGRES: Host=localhost;Port=5432;Database=interview_orbit;Username=postgres;Password=postgres
+        run: |
+          dotnet tool run dotnet-ef database update --context PostgresDbContext
+          dotnet tool run dotnet-ef migrations list --context PostgresDbContext
+      - run: dotnet test api/InterviewOrbit.sln --logger "console;verbosity=normal"
