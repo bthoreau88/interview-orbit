@@ -29,3 +29,25 @@ jobs:
         with:
           global-json-file: api/global.json
       - run: dotnet test api/InterviewOrbit.sln
+
+  e2e:
+    name: e2e
+    # Browser tests on desktop and mobile-360 (BTHOR-55). Added after a PR merged on Nov 29 with green checks
+    # while an e2e test was failing, because only the unit and API jobs ran here.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Keep the failure output
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: test-results
+          retention-days: 7
