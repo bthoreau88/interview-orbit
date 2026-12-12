@@ -69,6 +69,15 @@ public class PracticeSessionStoreTests
     }
 
     [Fact]
+    public void Runs_on_the_database_CI_asked_for()
+    {
+        // Guards the PostgreSQL CI job: if TEST_DB were ignored, it would quietly test SQLite twice.
+        using var t = new TestDatabase();
+        var expected = Environment.GetEnvironmentVariable("TEST_DB") == "postgres" ? "Npgsql" : "Sqlite";
+        Assert.Contains(expected, t.Context.Database.ProviderName);
+    }
+
+    [Fact]
     public void Migration_creates_the_four_tables()
     {
         using var t = new TestDatabase();

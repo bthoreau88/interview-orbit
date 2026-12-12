@@ -1,0 +1,32 @@
+# PostgreSQL 17 CI job (BTHOR-20 / BTHOR-21), PR #26
+# https://github.com/bthoreau88/interview-orbit/actions/runs/49011587393/job/150751918129
+# Excerpt: migration applied to an empty database, then the test run (TEST_DB=postgres)
+
+##[command]/usr/bin/docker pull postgres:17
+Status: Downloaded newer image for postgres:17
+docker.io/library/postgres:17
+##[group]Run dotnet tool run dotnet-ef database update --context PostgresDbContext
+dotnet tool run dotnet-ef database update --context PostgresDbContext
+Applying migration '20261212183909_InitialCreate'.
+Done.
+20261212183909_InitialCreate
+  Passed InterviewOrbit.Api.Tests.DeepgramProviderTests.Returns_the_filler_word_from_the_provider_reply [114 ms]
+  Passed InterviewOrbit.Api.Tests.DeepgramProviderTests.Requests_nova2_with_filler_words_kept [1 ms]
+  Passed InterviewOrbit.Api.Tests.HealthEndpointTests.Health_returns_200_with_ok_status [1 s]
+  Passed InterviewOrbit.Api.Tests.HealthEndpointTests.Unknown_route_returns_404 [11 ms]
+  Passed InterviewOrbit.Api.Tests.HealthEndpointTests.Allows_the_GitHub_Pages_site_and_no_other_origin [4 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.Provider_failure_returns_502_so_the_app_can_fall_back_to_manual_entry [1 s]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.Rejects_recordings_over_180_seconds_with_413 [28 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.Missing_audio_returns_400 [10 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.Returns_live_transcript_with_filler_words_kept [28 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.Rejects_recordings_over_10_MB_with_413 [62 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.STT_ENABLED_false_returns_503_without_calling_the_provider [13 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.No_audio_is_written_to_disk_while_it_is_being_transcribed [50 ms]
+  Passed InterviewOrbit.Api.Tests.TranscriptionEndpointTests.The_31st_request_from_one_client_in_a_day_gets_429 [24 ms]
+  Passed InterviewOrbit.Api.Tests.PracticeSessionStoreTests.Migration_creates_the_four_tables [2 s]
+  Passed InterviewOrbit.Api.Tests.PracticeSessionStoreTests.Runs_on_the_database_CI_asked_for [364 ms]
+  Passed InterviewOrbit.Api.Tests.PracticeSessionStoreTests.A_saved_session_reads_back_with_its_analysis [462 ms]
+  Passed InterviewOrbit.Api.Tests.PracticeSessionStoreTests.Deleting_a_user_deletes_their_sessions_and_analyses [137 ms]
+  Passed InterviewOrbit.Api.Tests.PracticeSessionStoreTests.A_prompt_that_has_sessions_cannot_be_deleted [128 ms]
+Total tests: 18
+     Passed: 18
