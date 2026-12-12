@@ -71,8 +71,8 @@ export function Recorder() {
             <div className="notice notice-info" data-testid="consent">
               <strong>Before you start</strong>
               Your microphone turns on only when you press Start recording, and your browser will ask for permission.
-              Audio stays in this tab&apos;s memory so you can play it back. It is never uploaded, and it is discarded
-              when you retry, leave this answer, or refresh. Maximum length: {MAX_RECORDING_SECONDS / 60} minutes.
+              Audio stays in this tab&apos;s memory so you can play it back. It leaves this device only if you choose
+              to transcribe it on the next screen, and it is discarded when you retry, leave this answer, or refresh. Maximum length: {MAX_RECORDING_SECONDS / 60} minutes.
             </div>
             <div className="btn-row">
               <button className="btn btn-primary" onClick={start} disabled={state.phase === "requesting"}>
