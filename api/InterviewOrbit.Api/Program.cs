@@ -1,8 +1,10 @@
 using InterviewOrbit.Api.Transcription;
+using InterviewOrbit.Api.Data;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddTranscription();
+builder.Services.AddInterviewOrbitDatabase(builder.Configuration); // BTHOR-20: only when a database is configured
 
 // The hosted web app (GitHub Pages) calls this API from another origin (BTHOR-16). Only listed origins are allowed.
 var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? ["https://bthoreau88.github.io"];
