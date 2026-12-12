@@ -37,7 +37,7 @@ async function answerWithManualText(page: Page, promptId: string) {
 
 test("AT-09/10/11/12 save -> reload -> open -> delete -> reload, with backing-store checks", async ({ page }, testInfo) => {
   await answerWithManualText(page, "team-conflict");
-  await expect(page.getByTestId("storage-label")).toContainText("Not on a server");
+  await expect(page.getByTestId("storage-label")).toContainText("DELIBERATELY WRONG - proves CI blocks a failing e2e test");
   await expect(page.getByTestId("save-success")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Save session" }).click();
