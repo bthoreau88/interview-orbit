@@ -33,8 +33,8 @@ export function AppShell() {
       </main>
       <footer className="footer">
         <p>
-          Local prototype. Recordings stay in this browser tab and are never uploaded. Feedback is rule-based, not AI
-          grading.
+          Saved answers stay on this device. A recording leaves it only if you choose &ldquo;Transcribe my
+          recording&rdquo;, and the transcription service doesn&apos;t keep it. Feedback is rule-based, not AI grading.
         </p>
       </footer>
     </>
