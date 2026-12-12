@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-12T18:51:41.315Z",
+  "url": "https://bthoreau88.github.io/interview-orbit/",
+  "chromium": "148.0.7778.96",
+  "installabilityErrors": [],
+  "manifestUrl": "https://bthoreau88.github.io/interview-orbit/manifest.webmanifest",
+  "manifestErrors": [],
+  "serviceWorker": {
+    "scope": "https://bthoreau88.github.io/interview-orbit/",
+    "script": "https://bthoreau88.github.io/interview-orbit/sw.js",
+    "controlled": true
+  },
+  "cache": {
+    "name": "io-shell-1wymvb8",
+    "entries": 14
+  },
+  "offlineReload": {
+    "heading": "Practice one answer"
+  }
+}
