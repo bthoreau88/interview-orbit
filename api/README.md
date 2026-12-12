@@ -12,6 +12,28 @@ Then open `http://localhost:<port>/health` (the port is printed on startup). It 
 ```
 dotnet test
 ```
+By default the database tests use SQLite in memory, so nothing needs to be installed.
+
+### Run the tests against PostgreSQL
+CI runs the whole suite a second time on PostgreSQL 17, because hosting will use PostgreSQL. To do the same locally, start a server (for example `docker run -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:17`) and run:
+```
+# bash
+TEST_DB=postgres TEST_POSTGRES="Host=localhost;Port=5432;Username=postgres;Password=postgres" dotnet test
+
+# PowerShell
+$env:TEST_DB="postgres"; $env:TEST_POSTGRES="Host=localhost;Port=5432;Username=postgres;Password=postgres"; dotnet test
+```
+Each test creates its own throwaway database (`io_test_<guid>`), applies the migrations, and drops it afterward, so the user needs permission to create databases.
+
+## Database
+The model is in `InterviewOrbit.Api/Data`: Users, Prompts, PracticeSessions and DeliveryAnalyses. SQLite and PostgreSQL each have their own migrations (`Data/Migrations/Sqlite`, `Data/Migrations/Postgres`), because column types differ between them. After changing the model, add a migration for both:
+```
+cd InterviewOrbit.Api
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add <Name> --context SqliteDbContext --output-dir Data/Migrations/Sqlite
+dotnet tool run dotnet-ef migrations add <Name> --context PostgresDbContext --output-dir Data/Migrations/Postgres
+```
+The API only connects to a database when `Database:Provider` (`sqlite` or `postgres`) and `ConnectionStrings:Default` are both set. The hosted API doesn't set them yet.
 
 ## Endpoints
 | Method | Path | Purpose |
