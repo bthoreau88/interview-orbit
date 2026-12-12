@@ -19,6 +19,7 @@ import { Results } from "./routes/Results";
 import { SessionDetail } from "./routes/SessionDetail";
 import { DraftSessionProvider } from "./state/DraftSession";
 import { SessionRepositoryProvider } from "./state/SessionRepository";
+import { registerServiceWorker } from "./pwa/registerServiceWorker";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root element missing");
@@ -44,3 +45,5 @@ createRoot(root).render(
     </SessionRepositoryProvider>
   </StrictMode>,
 );
+
+registerServiceWorker();

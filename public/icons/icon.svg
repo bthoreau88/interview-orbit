@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Interview Orbit app icon (BTHOR-14). A planet with the tilted orbit ring from the wordmark.
+       Everything that matters sits inside the central 80% so Android's maskable crop never cuts it. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#11192C"/>
+      <stop offset="1" stop-color="#1B2547"/>
+    </linearGradient>
+    <linearGradient id="planet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#316AF2"/>
+      <stop offset="1" stop-color="#6A47C9"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A4E9ED"/>
+      <stop offset="0.5" stop-color="#316AF2"/>
+      <stop offset="1" stop-color="#8C68DF"/>
+    </linearGradient>
+    <clipPath id="front"><rect x="0" y="256" width="512" height="256"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="rotate(-18 256 256)">
+    <!-- back half of the ring, behind the planet -->
+    <ellipse cx="256" cy="256" rx="170" ry="52" fill="none" stroke="url(#ring)" stroke-width="18" opacity="0.55"/>
+    <circle cx="256" cy="256" r="104" fill="url(#planet)"/>
+    <!-- front half of the ring, over the planet -->
+    <ellipse cx="256" cy="256" rx="170" ry="52" fill="none" stroke="url(#ring)" stroke-width="18" clip-path="url(#front)"/>
+    <circle cx="424" cy="250" r="16" fill="#A4E9ED"/>
+  </g>
+</svg>
