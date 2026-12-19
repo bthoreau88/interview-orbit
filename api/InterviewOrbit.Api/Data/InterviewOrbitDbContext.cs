@@ -34,6 +34,7 @@ public abstract class InterviewOrbitDbContext(DbContextOptions options) : DbCont
         b.Entity<User>(e =>
         {
             e.Property(u => u.DisplayName).HasMaxLength(100);
+            e.HasData(SeedData.GuestUser);
         });
 
         b.Entity<Prompt>(e =>
@@ -42,6 +43,7 @@ public abstract class InterviewOrbitDbContext(DbContextOptions options) : DbCont
             e.Property(p => p.Category).HasMaxLength(40);
             e.Property(p => p.Text).HasMaxLength(500);
             e.Property(p => p.Hint).HasMaxLength(500);
+            e.HasData(SeedData.Prompts);
         });
 
         b.Entity<PracticeSession>(e =>

@@ -9,6 +9,9 @@ public static class DatabaseSetup
     /// ConnectionStrings:Default). The hosted API has no database yet, so it keeps running exactly as before.
     /// Code that needs the database asks for InterviewOrbitDbContext and doesn't care which provider is behind it.
     /// </summary>
+    public static bool IsConfigured(IConfiguration config) =>
+        !string.IsNullOrEmpty(config["Database:Provider"]) && !string.IsNullOrEmpty(config.GetConnectionString("Default"));
+
     public static IServiceCollection AddInterviewOrbitDatabase(this IServiceCollection services, IConfiguration config)
     {
         var provider = config["Database:Provider"]?.Trim().ToLowerInvariant();

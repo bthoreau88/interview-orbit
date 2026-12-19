@@ -1,5 +1,7 @@
 using InterviewOrbit.Api.Transcription;
 using InterviewOrbit.Api.Data;
+using InterviewOrbit.Api.Sessions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +28,17 @@ app.UseRateLimiter();
 // Liveness check used by local runs, CI and the hosting platform.
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapTranscriptions();
+
+// Session storage (BTHOR-58) exists only when a database is configured; the hosted API has none yet.
+if (DatabaseSetup.IsConfigured(app.Configuration))
+{
+    if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+    {
+        using var scope = app.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<InterviewOrbitDbContext>().Database.Migrate();
+    }
+    app.MapSessions();
+}
 
 app.Run();
 
