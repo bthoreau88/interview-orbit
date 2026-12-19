@@ -116,6 +116,92 @@ namespace InterviewOrbit.Api.Data.Migrations.Sqlite
                     b.HasKey("Id");
 
                     b.ToTable("Prompts");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "beh-challenge",
+                            Category = "Behavioral",
+                            Hint = "Situation, the action you personally took, and a measurable result.",
+                            Text = "Tell me about a time you faced a significant challenge at work or school. How did you handle it?"
+                        },
+                        new
+                        {
+                            Id = "beh-mistake",
+                            Category = "Behavioral",
+                            Hint = "Own the mistake, explain the fix, and show what you changed afterward.",
+                            Text = "Describe a mistake you made and what you learned from it."
+                        },
+                        new
+                        {
+                            Id = "team-conflict",
+                            Category = "Teamwork",
+                            Hint = "Stay neutral about the other person and focus on the outcome for the team.",
+                            Text = "Tell me about a disagreement with a teammate. How was it resolved?"
+                        },
+                        new
+                        {
+                            Id = "team-support",
+                            Category = "Teamwork",
+                            Hint = "What you noticed, what you offered, and what changed as a result.",
+                            Text = "Give an example of how you helped a struggling team member or project."
+                        },
+                        new
+                        {
+                            Id = "prob-ambiguous",
+                            Category = "Problem solving",
+                            Hint = "How you reduced uncertainty: questions asked, assumptions tested, risks managed.",
+                            Text = "Describe a problem you solved with incomplete information. What was your approach?"
+                        },
+                        new
+                        {
+                            Id = "prob-deadline",
+                            Category = "Problem solving",
+                            Hint = "How you prioritized, what you cut, and how you communicated trade-offs.",
+                            Text = "Tell me about a time you had to deliver under a tight deadline."
+                        },
+                        new
+                        {
+                            Id = "lead-initiative",
+                            Category = "Leadership",
+                            Hint = "Why it mattered, how you got buy-in, and the result.",
+                            Text = "Tell me about a time you took initiative without being asked."
+                        },
+                        new
+                        {
+                            Id = "comm-technical",
+                            Category = "Communication",
+                            Hint = "Use an analogy, avoid jargon, and check for understanding.",
+                            Text = "Explain a technical concept you know well to someone without a technical background."
+                        },
+                        new
+                        {
+                            Id = "tech-debug-prod",
+                            Category = "Technical",
+                            Hint = "What differs in production, how you narrow the cause, the fix, and how you prove it stays fixed.",
+                            Text = "A bug only shows up in production, not on your machine. Walk me through how you would find and fix it."
+                        },
+                        new
+                        {
+                            Id = "tech-api-design",
+                            Category = "Technical",
+                            Hint = "The endpoints, who can see what, one trade-off you would accept, and how you would test it.",
+                            Text = "Design an API for saving and listing a user's practice sessions. What would you build, and what trade-offs matter?"
+                        },
+                        new
+                        {
+                            Id = "tech-testing",
+                            Category = "Technical",
+                            Hint = "What is risky, which kinds of tests you use, and how you check a test can fail.",
+                            Text = "How do you decide what to test, and how do you know a test is actually protecting you?"
+                        },
+                        new
+                        {
+                            Id = "tech-learn",
+                            Category = "Technical",
+                            Hint = "What you needed it for, how you learned, a first small win, and what you would do differently.",
+                            Text = "Tell me about a technology you had to learn quickly for a project. How did you get productive?"
+                        });
                 });
 
             modelBuilder.Entity("InterviewOrbit.Api.Data.User", b =>
@@ -135,6 +221,14 @@ namespace InterviewOrbit.Api.Data.Migrations.Sqlite
                     b.HasKey("Id");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            CreatedAt = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Guest"
+                        });
                 });
 
             modelBuilder.Entity("InterviewOrbit.Api.Data.DeliveryAnalysis", b =>

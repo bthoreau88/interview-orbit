@@ -56,14 +56,8 @@ public class PracticeSessionStoreTests
     private static (User user, Prompt prompt) SeedUserAndPrompt(InterviewOrbitDbContext db)
     {
         var user = new User { Id = Guid.NewGuid(), DisplayName = "Test user", CreatedAt = DateTime.UtcNow };
-        var prompt = new Prompt
-        {
-            Id = "team-conflict",
-            Category = "Teamwork",
-            Text = "Tell me about a disagreement with a teammate. How was it resolved?",
-            Hint = "Stay neutral about the other person and focus on the outcome for the team.",
-        };
-        db.AddRange(user, prompt);
+        var prompt = db.Prompts.Single(p => p.Id == "team-conflict"); // seeded by the migration (BTHOR-59)
+        db.Add(user);
         db.SaveChanges();
         return (user, prompt);
     }
@@ -83,8 +77,8 @@ public class PracticeSessionStoreTests
         using var t = new TestDatabase();
         Assert.Empty(t.Context.Database.GetPendingMigrations());
         // Each query fails if its table is missing.
-        Assert.Equal(0, t.Context.Users.Count());
-        Assert.Equal(0, t.Context.Prompts.Count());
+        Assert.Equal(1, t.Context.Users.Count());    // the seeded guest user (BTHOR-59)
+        Assert.Equal(12, t.Context.Prompts.Count()); // the seeded prompt catalog
         Assert.Equal(0, t.Context.PracticeSessions.Count());
         Assert.Equal(0, t.Context.DeliveryAnalyses.Count());
     }
@@ -154,7 +148,7 @@ public class PracticeSessionStoreTests
         using var read = t.NewContext();
         Assert.Equal(0, read.PracticeSessions.Count());
         Assert.Equal(0, read.DeliveryAnalyses.Count());
-        Assert.Equal(1, read.Prompts.Count()); // the catalog is untouched
+        Assert.Equal(12, read.Prompts.Count()); // the catalog is untouched
     }
 
     [Fact]
@@ -171,7 +165,7 @@ public class PracticeSessionStoreTests
 
         // Fresh context with nothing tracked, so it's the database's foreign key that refuses, not EF.
         using var other = t.NewContext();
-        other.Prompts.Remove(other.Prompts.Single());
+        other.Prompts.Remove(other.Prompts.Single(p => p.Id == "team-conflict"));
         Assert.Throws<DbUpdateException>(() => other.SaveChanges());
     }
 }
