@@ -4,7 +4,7 @@ using System.Text.Json;
 using InterviewOrbit.Api.Data;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 
 namespace InterviewOrbit.Api.Tests;
 
@@ -39,15 +39,21 @@ public sealed class SessionsApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Database:MigrateOnStartup", "true");
     }
 
+    private bool _cleaned;
+
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _provider == "postgres")
-        {
-            using var scope = Services.CreateScope();
-            scope.ServiceProvider.GetRequiredService<InterviewOrbitDbContext>().Database.EnsureDeleted();
-        }
         base.Dispose(disposing);
-        if (disposing && _provider == "sqlite")
+        if (!disposing || _cleaned) return;
+        _cleaned = true;
+        // Clean up after the host is gone, with our own context: the host's services are already disposed here.
+        if (_provider == "postgres")
+        {
+            using var db = new PostgresDbContext(new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<PostgresDbContext>()
+                .UseNpgsql(_connection).Options);
+            db.Database.EnsureDeleted();
+        }
+        else
         {
             SqliteConnection.ClearAllPools();
             File.Delete(_sqliteFile);
