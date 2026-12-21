@@ -10,7 +10,7 @@ Live: web app <https://bthoreau88.github.io/interview-orbit/> · API <https://in
 Related: [ADR-001](adr/ADR-001-client-modules-and-persistence-port.md) ·
 [ADR-002](adr/ADR-002-transcript-provenance.md) · [ADR-003](adr/ADR-003-accessible-liquid-material.md) ·
 [ADR-004](adr/ADR-004-speech-to-text-provider.md) · [ADR-005](adr/ADR-005-hosting-github-pages-and-render.md) ·
-[Data contract](DATA_CONTRACT.md) · rendered diagrams in [`diagrams/`](diagrams/) (V001; not yet redrawn).
+[Data contract](DATA_CONTRACT.md) · rendered diagrams in [`diagrams/`](diagrams/) (V002, redrawn 2026-12-21 with `scripts/render-diagrams.mjs`).
 
 ## 1. System context
 
